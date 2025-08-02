@@ -1,0 +1,43 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>Inventario Tienda</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body>
+<div class="container mt-4">
+    <h1>📦 Inventario de Tienda</h1>
+    <input type="text" id="search" class="form-control mb-3" placeholder="Buscar por nombre, código...">
+    <table class="table table-bordered table-hover" id="inventory-table">
+        <thead></thead>
+        <tbody></tbody>
+    </table>
+</div>
+
+<script>
+    async function fetchData() {
+        const res = await fetch('/inventario');
+        const data = await res.json();
+        const table = document.getElementById('inventory-table');
+        const search = document.getElementById('search');
+
+        const headers = Object.keys(data[0]);
+        table.querySelector('thead').innerHTML = '<tr>' + headers.map(h => `<th>${h}</th>`).join('') + '</tr>';
+
+        function renderRows(filter = '') {
+            const filtered = data.filter(row => JSON.stringify(row).toLowerCase().includes(filter.toLowerCase()));
+            table.querySelector('tbody').innerHTML = filtered.map(row =>
+                `<tr>${headers.map(h => `<td>${row[h] || ''}</td>`).join('')}</tr>`
+            ).join('');
+        }
+
+        search.addEventListener('input', e => renderRows(e.target.value));
+        renderRows();
+    }
+
+    fetchData();
+</script>
+</body>
+</html>
